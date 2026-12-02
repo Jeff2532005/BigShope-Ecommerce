@@ -1,0 +1,32 @@
+﻿@model List<project.Models.Category>
+
+<div class="sub-cate">
+    <div class="top-nav rsidebar span_1_of_left">
+        <h3 class="cate">CATEGORIES</h3>
+
+        <ul class="my-custom-menu" style="padding: 0; margin: 0; list-style: none; background: #fff;">
+            @foreach (var category in Model)
+            {
+                <li style="border-bottom: 1px solid #ECECEC; margin: 0; background: #fff;">
+
+                    <a asp-controller="Product" asp-action="Prolist" asp-route-Id="@category.Id"
+                       style="display: block; padding: 12px 15px; font-size: 1em; color: #555; text-decoration: none; font-weight: 600; text-transform: uppercase;">
+
+                        @category.Name
+
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+
+    <div class="chain-grid menu-chain">
+        <a href="single.html"><img class="img-responsive chain" src="~/images/wat.jpg" alt=" " /></a>
+        <div class="grid-chain-bottom chain-watch">
+            <span class="actual dolor-left-grid">300$</span>
+            <span class="reducedfrom">500$</span>
+            <h6>Lorem ipsum dolor</h6>
+        </div>
+    </div>
+    <a class="view-all all-product" href="product.html">VIEW ALL PRODUCTS<span> </span></a>
+</div>

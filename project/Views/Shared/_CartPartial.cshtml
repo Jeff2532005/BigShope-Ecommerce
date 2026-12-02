@@ -1,0 +1,21 @@
+﻿@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $(".updatecartitem").click(function (event) {
+                event.preventDefault();
+
+                // 1. Lấy ID và Số lượng giống như cũ
+                var productid = $(this).attr("data-productid");
+                var quantity = $("#quantity-" + productid).val();
+
+                // 2. Gửi về Server bằng lệnh ngắn gọn $.post
+                // Cú pháp: $.post(URL, Dữ_liệu, Hàm_chạy_khi_thành_công)
+                $.post("@Url.RouteUrl("updatecart")", { productid: productid, quantity: quantity }, function() {
+
+                    // Chạy xong thì tải lại trang ngay lập tức
+                    window.location.reload();
+                });
+            });
+        });
+    </script>
+}

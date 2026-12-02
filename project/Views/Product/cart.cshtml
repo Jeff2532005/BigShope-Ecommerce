@@ -1,0 +1,86 @@
+﻿@model List<project.Models.CartItem>
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    decimal total = 0; // <--- Phải có dòng này mới tính tổng tiền được
+    int stt = 1;       // <--- Phải có dòng này để đếm số thứ tự
+}
+
+<h2>GIỎ HÀNG</h2>
+
+@if (Model.Count > 0)
+{
+    <table class="table">
+        <tr>
+            <th>#</th>
+            <th>Sản phẩm</th>
+            <th>Giá</th>
+            <th>Số lượng</th>
+            <th>Thành tiền</th>
+            <th></th>
+        </tr>
+        @foreach (var cartitem in Model)
+        {
+            decimal thanhtien = (decimal)(cartitem.quantity * (cartitem.product.Price ?? 0));
+
+            total += thanhtien;
+
+            <tr>
+                <td>@(stt++)</td>
+                <td>@cartitem.product.Name</td>
+                <td>@((cartitem.product.Price ?? 0).ToString("n0"))</td>
+                <td>
+                    <input asp-for="@cartitem.quantity" id="@($"quantity-{cartitem.product.Id}")" class="form-control" style="width:80px" type="number" min="1" />
+                </td>
+                <td>@thanhtien.ToString("n0")</td>
+                <td>
+                    <button class="btn btn-success updatecartitem" data-productid="@cartitem.product.Id">
+                        Cập nhật
+                    </button>
+                    <a asp-route="removecart" asp-route-productid="@cartitem.product.Id" class="btn btn-danger">
+                        Xóa
+                    </a>
+                </td>
+            </tr>
+        }
+
+        <tr>
+            <td colspan="4" class="text-right"><strong>Tổng tiền:</strong></td>
+            <td><strong>@total.ToString("n0") VND</strong></td>
+            <td>
+                <a asp-controller="Product" asp-action="Checkout" class="btn btn-success">Thanh toán</a>
+            </td>
+        </tr>
+    </table>
+
+    @section Scripts {
+        <script>
+            $(document).ready(function () {
+                $(".updatecartitem").click(function (event) {
+                    event.preventDefault();
+
+                    // 1. Lấy thông tin
+                    var productid = $(this).attr("data-productid");
+                    var quantity = $("#quantity-" + productid).val();
+
+                    // --- THÊM DÒNG NÀY ĐỂ KIỂM TRA ---
+                    // Nếu bấm nút mà hiện bảng thông báo này -> Code chạy ngon, lỗi ở server.
+                    // Nếu bấm mà KHÔNG hiện gì -> Lỗi ở Bước 1 (chưa nhận jQuery).
+                    // alert("Đang cập nhật sản phẩm ID: " + productid + " số lượng: " + quantity);
+                    // ---------------------------------
+
+                    // 2. Gửi về Server
+                    $.post("@Url.RouteUrl("updatecart")", { productid: productid, quantity: quantity }, function (data) {
+                        // 3. Thành công thì reload
+                        window.location.reload();
+                    }).fail(function () {
+                        alert("Lỗi kết nối server! Kiểm tra lại code Controller.");
+                    });
+                });
+            });
+        </script>
+    }
+}
+else
+{
+    <p class="alert alert-danger">Giỏ hàng trống</p>
+}
